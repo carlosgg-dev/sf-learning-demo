@@ -8,13 +8,100 @@ body {
   line-height: var(--line-height-body);
 }
 
-.app {
-  padding: var(--space-lg);
+.entry-screen {
+  max-width: var(--size-form-max);
+  padding: var(--space-2xl);
 }
 
-.app__title {
-  margin: 0;
+.entry-screen__title {
+  margin: 0 0 var(--space-xl);
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
+}
+
+.message-area {
+  display: block;
+}
+
+.message {
+  display: block;
+  margin: 0 0 var(--space-xl);
+  padding: var(--space-md);
+  border: var(--border-width-thick) solid;
+  border-radius: var(--radius-sm);
+}
+
+.message strong {
+  font-weight: var(--font-weight-bold);
+}
+
+.message--success {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.message--error {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.field__label {
+  display: block;
+  margin-bottom: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+
+.field__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--size-touch-target);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-width-thick) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field__error {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.main-button {
+  min-height: var(--size-touch-target);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.main-button:hover,
+.main-button[aria-disabled='true'] {
+  background: var(--color-brand-hover);
+}
+
+.main-button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.field__input:focus-visible,
+.main-button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }

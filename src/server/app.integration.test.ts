@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
 import { openDatabase } from './database.ts';
 
+const clock = { timezone: 'Europe/Madrid', now: () => Temporal.Now.instant() };
+
 describe('app with a real database', () => {
   let workDir: string;
   let db: DatabaseSync;
@@ -29,7 +31,7 @@ describe('app with a real database', () => {
   });
 
   it('reports health once the database answers', async () => {
-    const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false });
+    const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false, ...clock });
 
     const response = await app.inject({ method: 'GET', url: '/api/health' });
 
@@ -40,12 +42,12 @@ describe('app with a real database', () => {
   it('logs requests only when the logger is on', () => {
     const webRoot = join(workDir, 'web');
 
-    expect(buildApp({ db, webRoot, logger: true }).log.level).toBe('info');
-    expect(buildApp({ db, webRoot, logger: false }).log.level).not.toBe('info');
+    expect(buildApp({ db, webRoot, logger: true, ...clock }).log.level).toBe('info');
+    expect(buildApp({ db, webRoot, logger: false, ...clock }).log.level).not.toBe('info');
   });
 
   it('serves the interface on the same port as the API', async () => {
-    const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false });
+    const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false, ...clock });
 
     const response = await app.inject({ method: 'GET', url: '/' });
 
