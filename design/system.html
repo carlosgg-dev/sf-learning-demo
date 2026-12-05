@@ -322,7 +322,7 @@
     </section>
 
     <section id="spacing">
-      <div class="head"><h2>Spacing</h2><p class="lead">xs inside small elements; sm between a label and its field; md inside buttons, cells and between fields; lg inside panels; xl between parts of a screen; 2xl around the screen. The touch target is the minimum height of anything tapped.</p></div>
+      <div class="head"><h2>Spacing</h2><p class="lead">xs inside small elements; sm between a label and its field; md inside buttons, cells and between fields; lg inside panels; xl between parts of a screen; 2xl around the screen. The touch target is the minimum height of anything tapped. The form column is the widest a form and its fields grow, so a field does not stretch across a desktop screen; on a narrower screen they take the width there is.</p></div>
       <div class="spaces card">
         <div class="space"><span class="token" data-token="--space-xs"></span><div class="bar" style="width: var(--space-xs)"></div></div>
         <div class="space"><span class="token" data-token="--space-sm"></span><div class="bar" style="width: var(--space-sm)"></div></div>
@@ -331,6 +331,7 @@
         <div class="space"><span class="token" data-token="--space-xl"></span><div class="bar" style="width: var(--space-xl)"></div></div>
         <div class="space"><span class="token" data-token="--space-2xl"></span><div class="bar" style="width: var(--space-2xl)"></div></div>
         <div class="space"><span class="token" data-token="--size-touch-target"></span><div class="bar" style="width: var(--size-touch-target)"></div></div>
+        <div class="space"><span class="token" data-token="--size-form-max"></span><div class="bar" style="width: var(--size-form-max); max-width: 100%"></div></div>
       </div>
     </section>
 
@@ -407,7 +408,46 @@
     <section id="components">
       <div class="head"><h2>Components</h2>
         <p class="lead">Each one is added by the first issue that needs it: its use, its variants and each state.</p></div>
-      <p class="empty">No components yet.</p>
+
+      <div class="specimen card">
+        <div class="specimen-head"><h3>Main button</h3><p>The one main action of a screen, such as "Registrar entrada": filled blue, bold body text, at least the touch target high. Enter in the form presses it too. While its action is sent it says what it is doing ("Registrando…") and cannot be pressed again. Tokens: --color-brand, --color-brand-hover, --color-on-brand, --color-focus, --font-size-body, --font-weight-bold, --size-touch-target, --space-sm, --space-lg, --radius-sm, --focus-ring-width, --focus-ring-offset.</p></div>
+        <div class="states" lang="es">
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base); place-items: center;">
+            <div style="min-height: var(--size-touch-target); display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-lg); background: var(--color-brand); color: var(--color-on-brand); border-radius: var(--radius-sm); font-size: var(--font-size-body); font-weight: var(--font-weight-bold);">Registrar entrada</div>
+          </div><figcaption>Normal</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base); place-items: center;">
+            <div style="min-height: var(--size-touch-target); display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-lg); background: var(--color-brand-hover); color: var(--color-on-brand); border-radius: var(--radius-sm); font-size: var(--font-size-body); font-weight: var(--font-weight-bold);">Registrar entrada</div>
+          </div><figcaption>Pointer over or pressed</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base); place-items: center;">
+            <div style="min-height: var(--size-touch-target); display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-lg); background: var(--color-brand); color: var(--color-on-brand); border-radius: var(--radius-sm); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--focus-ring-offset);">Registrar entrada</div>
+          </div><figcaption>Keyboard focus</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base); place-items: center;">
+            <div aria-disabled="true" style="min-height: var(--size-touch-target); display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-lg); background: var(--color-brand-hover); color: var(--color-on-brand); border-radius: var(--radius-sm); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); cursor: progress;">Registrando…</div>
+          </div><figcaption>Sending</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="specimen card">
+        <div class="specimen-head"><h3>Text field</h3><p>One line of text with its label above it: the label in label type and secondary text, the input in body type, white, with a thick border, at least the touch target high and as wide as the form column. The value shows exactly as typed. On error it takes the field error pattern: red border and, under it, the red text that says what to do, tied to the input so a screen reader reads it. Tokens: --color-bg, --color-text, --color-text-muted, --color-border, --color-focus, --color-danger, --font-size-label, --font-size-body, --font-weight-bold, --size-touch-target, --size-form-max, --space-sm, --space-md, --border-width-thick, --radius-sm, --focus-ring-width, --focus-ring-offset.</p></div>
+        <div class="states" lang="es">
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span style="font-size: var(--font-size-label); color: var(--color-text-muted);">Matrícula</span>
+              <div style="min-height: var(--size-touch-target); padding: var(--space-sm) var(--space-md); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-body); color: var(--color-text);">1234 abc</div>
+            </div></div><figcaption>Normal</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span style="font-size: var(--font-size-label); color: var(--color-text-muted);">Matrícula</span>
+              <div style="min-height: var(--size-touch-target); padding: var(--space-sm) var(--space-md); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-body); color: var(--color-text); outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--focus-ring-offset);"></div>
+            </div></div><figcaption>Focus, empty</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span style="font-size: var(--font-size-label); color: var(--color-text-muted);">Matrícula</span>
+              <div style="min-height: var(--size-touch-target); padding: var(--space-sm) var(--space-md); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-danger); border-radius: var(--radius-sm); font-size: var(--font-size-body); color: var(--color-text); outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--focus-ring-offset);">12#4ABC</div>
+              <span style="font-size: var(--font-size-label); font-weight: var(--font-weight-bold); color: var(--color-danger);">La matrícula no es válida. Usa de 2 a 10 letras o números.</span>
+            </div></div><figcaption>Error, with focus</figcaption></figure>
+        </div>
+      </div>
     </section>
   </main>
 </div>

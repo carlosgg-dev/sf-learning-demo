@@ -7,5 +7,11 @@ const config = readConfig(process.env);
 const db = openDatabase(config.databasePath);
 const webRoot = fileURLToPath(new URL('../../dist/web', import.meta.url));
 
-const app = buildApp({ db, webRoot, logger: true });
+const app = buildApp({
+  db,
+  webRoot,
+  logger: true,
+  timezone: config.timezone,
+  now: () => Temporal.Now.instant(),
+});
 await app.listen({ port: config.port, host: '127.0.0.1' });

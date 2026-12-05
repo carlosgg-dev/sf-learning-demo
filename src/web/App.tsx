@@ -1,7 +1,5 @@
+import { EntryScreen } from './EntryScreen.tsx';
+
 export function App() {
-  return (
-    <main className="app">
-      <h1 className="app__title">Parking</h1>
-    </main>
-  );
+  return <EntryScreen />;
 }
