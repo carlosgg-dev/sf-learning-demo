@@ -45,6 +45,7 @@
   --space-xl: 2rem;
   --space-2xl: 3rem;
   --size-touch-target: 3rem;
+  --size-form-max: 32rem;
 
   /* Borders and radii */
   --border-width-thin: 1px;
