@@ -26,8 +26,7 @@ export async function registerEntry(typed: string): Promise<EntryOutcome> {
 
 function readOutcome(registered: boolean, answer: EntryAnswer): EntryOutcome {
   if (registered) {
-    // enteredAt carries the local time of the car park: HH:MM sits at 11-16 of its ISO form.
-    return { kind: 'registered', plate: answer.plate, time: answer.enteredAt.slice(11, 16) };
+    return { kind: 'registered', plate: answer.plate, time: localTimeOf(answer.enteredAt) };
   }
   if (answer.error === 'invalid_plate') {
     return { kind: 'invalid_plate' };
@@ -36,4 +35,15 @@ function readOutcome(registered: boolean, answer: EntryAnswer): EntryOutcome {
     return { kind: 'already_inside', plate: answer.plate };
   }
   return { kind: 'failed' };
+}
+
+const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2}):\d{2}[+-]\d{2}:\d{2}$/;
+
+/** The HH:MM of an entry time the server gives in the local time of the car park, with its offset. */
+export function localTimeOf(enteredAt: string): string {
+  const time = LOCAL_DATE_TIME.exec(enteredAt)?.[1];
+  if (time === undefined) {
+    throw new RangeError(`Not a local date-time with offset: ${enteredAt}`);
+  }
+  return time;
 }

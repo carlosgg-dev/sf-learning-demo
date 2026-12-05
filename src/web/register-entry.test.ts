@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { registerEntry } from './register-entry.ts';
+import { localTimeOf, registerEntry } from './register-entry.ts';
 
 function answer(status: number, body: unknown) {
   const send = vi.fn<typeof fetch>(() => Promise.resolve(Response.json(body, { status })));
@@ -68,9 +68,43 @@ describe('registerEntry', () => {
     await expect(registerEntry('1234ABC')).resolves.toEqual({ kind: 'failed' });
   });
 
+  it('reports a failure when the entry time it gets back is malformed', async () => {
+    answer(201, { id: 1, plate: '1234ABC', enteredAt: '22:05' });
+
+    await expect(registerEntry('1234ABC')).resolves.toEqual({ kind: 'failed' });
+  });
+
   it('reports a failure when the server does not answer', async () => {
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
 
     await expect(registerEntry('1234ABC')).resolves.toEqual({ kind: 'failed' });
+  });
+});
+
+describe('localTimeOf', () => {
+  it.each([
+    ['2026-12-05T22:05:42+01:00', '22:05'],
+    ['2026-07-02T00:30:00+02:00', '00:30'],
+    ['2026-03-01T09:59:59-05:00', '09:59'],
+  ])('reads %s as %s', (enteredAt, time) => {
+    expect(localTimeOf(enteredAt)).toBe(time);
+  });
+
+  it.each([
+    '',
+    '22:05',
+    '2026-12-05T22:05:42Z',
+    '2026-12-05T22:05:42.5+01:00',
+    '2026-12-05 22:05:42+01:00',
+    '2026-12-5T22:05:42+01:00',
+    'x2026-12-05T22:05:42+01:00',
+    '2026-12-05T22:05:42+01:00x',
+    '2026-12-05T2:05:42+01:00',
+    '2026-12-05T22:5:42+01:00',
+    '2026-12-05T22:05+01:00',
+  ])('rejects the malformed entry time %j', (enteredAt) => {
+    expect(() => localTimeOf(enteredAt)).toThrow(
+      new RangeError(`Not a local date-time with offset: ${enteredAt}`),
+    );
   });
 });

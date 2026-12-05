@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
 import { openDatabase } from './database.ts';
@@ -13,6 +14,17 @@ describe('POST /api/entries', () => {
   let databasePath: string;
   let db: DatabaseSync;
   let clock: Temporal.Instant;
+  let app: FastifyInstance;
+
+  function startApp() {
+    app = buildApp({
+      db,
+      webRoot: workDir,
+      logger: false,
+      timezone: 'Europe/Madrid',
+      now: () => clock,
+    });
+  }
 
   beforeEach(() => {
     mkdirSync('.tmp', { recursive: true });
@@ -20,21 +32,16 @@ describe('POST /api/entries', () => {
     databasePath = join(workDir, 'parking.db');
     db = openDatabase(databasePath);
     clock = WINTER_MORNING;
+    startApp();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await app.close();
     db.close();
     rmSync(workDir, { recursive: true, force: true });
   });
 
   function register(body: unknown) {
-    const app = buildApp({
-      db,
-      webRoot: workDir,
-      logger: false,
-      timezone: 'Europe/Madrid',
-      now: () => clock,
-    });
     return app.inject({
       method: 'POST',
       url: '/api/entries',
@@ -101,8 +108,10 @@ describe('POST /api/entries', () => {
 
   it('keeps the entries when the database is opened again', async () => {
     await register({ plate: '1234ABC' });
+    await app.close();
     db.close();
     db = openDatabase(databasePath);
+    startApp();
 
     expect((await register({ plate: '1234ABC' })).statusCode).toBe(409);
   });
