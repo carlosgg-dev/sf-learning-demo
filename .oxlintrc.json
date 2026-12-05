@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "eslint/no-unused-vars": "error",
+    "eslint/eqeqeq": "error"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "reports/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".features-gen/**",
+    ".stryker-tmp/**",
+    ".tmp/**"
+  ],
+  "overrides": [
+    {
+      "files": ["tests/**", "features/**"],
+      "rules": {
+        "eslint/no-await-in-loop": "off"
+      }
+    }
+  ]
+}

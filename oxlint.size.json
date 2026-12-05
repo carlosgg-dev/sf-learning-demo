@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "off" },
+  "rules": {
+    "eslint/max-lines": ["error", { "max": 300, "skipBlankLines": true, "skipComments": true }],
+    "eslint/max-lines-per-function": [
+      "error",
+      { "max": 40, "skipBlankLines": true, "skipComments": true }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "features/**"],
+      "rules": { "eslint/max-lines": "off", "eslint/max-lines-per-function": "off" }
+    }
+  ],
+  "ignorePatterns": [
+    "dist/**",
+    "reports/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".features-gen/**",
+    ".stryker-tmp/**",
+    ".tmp/**"
+  ]
+}

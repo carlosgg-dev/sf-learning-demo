@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react"],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "react/forbid-dom-props": ["error", { "forbid": ["style"] }]
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "reports/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".features-gen/**",
+    ".stryker-tmp/**",
+    ".tmp/**"
+  ]
+}

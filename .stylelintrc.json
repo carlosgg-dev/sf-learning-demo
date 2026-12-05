@@ -1,0 +1,34 @@
+{
+  "plugins": ["stylelint-declaration-strict-value"],
+  "rules": {
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "background",
+        "fill",
+        "stroke",
+        "/^font(-family|-size|-weight)?$/",
+        "line-height",
+        "letter-spacing",
+        "/^(margin|padding)/",
+        "/^(gap|row-gap|column-gap)$/",
+        "/^border/",
+        "/^outline/",
+        "outline-offset",
+        "box-shadow",
+        "/^(min-|max-)?(width|height)$/",
+        "/^(inset|top|right|bottom|left)$/"
+      ],
+      {
+        "ignoreFunctions": false,
+        "expandShorthand": true,
+        "recurseLonghand": true,
+        "ignoreValues": [
+          "/^(inherit|initial|unset|revert|revert-layer|none|auto|normal|transparent|currentcolor|solid|dashed|dotted|double|fit-content|min-content|max-content|0|100%)$/i",
+          "/^calc\\((\\s*(-?\\d+(\\.\\d+)?|var\\(--[a-z0-9-]+\\)|[-+*/()])\\s*)+\\)$/i"
+        ],
+        "message": "Take ${property} from a token of design/tokens.css (var(--…)), not \"${value}\""
+      }
+    ]
+  }
+}

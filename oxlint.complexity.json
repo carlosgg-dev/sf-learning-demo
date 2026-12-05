@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "off" },
+  "rules": {
+    "eslint/complexity": ["error", { "max": 8 }]
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "reports/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".features-gen/**",
+    ".stryker-tmp/**",
+    ".tmp/**"
+  ]
+}

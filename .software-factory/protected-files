@@ -1,0 +1,22 @@
+# Files that define the rules of this project. A job branch cannot change them.
+# One path per line; a trailing / covers a folder. init adds each gate tool configuration file.
+.software-factory/
+.github/
+scripts/verify.sh
+ARCHITECTURE.md
+CLAUDE.md
+tsconfig.json
+.prettierrc.json
+.prettierignore
+.oxlintrc.json
+oxlint.complexity.json
+oxlint.size.json
+oxlint.design-tokens.json
+.stylelintrc.json
+vitest.config.ts
+stryker.config.mjs
+playwright.config.ts
+scripts/
+tests/acceptance/
+tests/accessibility/
+tests/support/

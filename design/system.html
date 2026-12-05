@@ -1,0 +1,513 @@
+<!doctype html>
+<!--
+  Design system of the project: the source of truth of every design decision. The designer keeps it;
+  the app never imports it. Values live only in tokens.css, which this page and the app both use.
+
+  How to fill it (designer). Keep the structure, the section ids and the classes; replace each
+  "designer:" comment and each example element with the content of the project, in the owner
+  language. Show, then name: prefer drawings and short texts. The page numbers sections and
+  colours itself.
+
+  - Any element with data-token="--name" shows that token: its value as text, or, on a .chip, its
+    colour. A missing token shows as an error.
+  - Header: the project name in <h1>, optionally followed by a short <em> line on where it is used,
+    one sentence on what the interface is for in .purpose, and one .fact per key decision: a label, a
+    short value and at most one short token. A long value, such as a list of fonts, goes in its section.
+  - #principles: one .principle per rule: a short title and one or two sentences.
+  - #colour: one .colour per token, ordered by role: .chip, .role, name, use and token.
+  - #contrast: one .pair per pair the rules use, with data-fg, data-bg, data-min and data-sample, a
+    short real text of the app. The page draws it, computes the ratio and marks it.
+  - #typography: the .lead names the family and the weights in one sentence, and .stack shows the
+    token of the family under its label; then one .type per role: a real text in .sample styled with the tokens, then the role,
+    its use and its tokens.
+  - #spacing: one .space per token: its token, then a .bar with width: var(--token).
+  - #shape: one .shape per border width or radius, drawn in .draw.
+  - #states and #components: one .specimen each: name and use in .specimen-head, then one .state per
+    state, side by side, each drawn with the tokens in .draw and named in its <figcaption>.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system · sf-learning-demo</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* The frame of this book. It never uses the tokens: only the drawings do. */
+  .book {
+    --paper: #f4f0e8; --sheet: #fbf9f4; --well: #ece6da; --night: #26211b;
+    --ink: #221d17; --soft: #6f675c; --faint: #a0968a; --line: #e2dbcd; --accent: #c2603a;
+    --pass: #3f7a4a; --fail: #b03a2e;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+    --display: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body.book { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+  .book *, .book *::before, .book *::after { box-sizing: border-box; }
+  .book p { margin: 0; }
+  .book a { color: inherit; }
+  .book a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .book .token { font: 12px/1.5 var(--mono); color: var(--faint); overflow-wrap: anywhere; }
+  .book .missing { color: var(--fail); }
+  /* Secondary text: capitals spaced wide in a light tone for labels, a fine weight for descriptions */
+  .book .label { font: 600 11px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+  .book .num { font: 11px/1.4 var(--mono); letter-spacing: .12em; color: var(--faint); }
+  .book .desc { font-weight: 300; color: var(--soft); }
+
+  /* Layout: the index on the left, the book on the right */
+  .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 40px 28px;
+    background: var(--well); border-right: 1px solid var(--line); }
+  nav.toc .title { font: 600 22px/1.15 var(--serif); margin: 0 0 4px; }
+  nav.toc .sub { font: 600 10.5px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--faint);
+    margin: 6px 0 32px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc a { display: grid; grid-template-columns: 28px 1fr; gap: 6px; padding: 7px 10px; margin: 0 -10px;
+    border-radius: 8px; text-decoration: none; color: var(--soft); }
+  nav.toc a .num { line-height: 1.9; }
+  nav.toc a:hover, nav.toc a.here { background: var(--sheet); color: var(--ink); }
+  nav.toc a.here .num { color: var(--accent); }
+  .book main { padding: 64px clamp(20px, 5vw, 72px) 120px; min-width: 0; width: 100%; max-width: 1240px;
+    margin: 0 auto; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 20px; }
+    nav.toc ol { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+    nav.toc a { margin: 0; }
+    .book main { padding-top: 40px; }
+  }
+
+  /* Header */
+  .book header.cover { padding-bottom: 8px; }
+  .book h1 { font: 500 clamp(44px, 6vw, 80px)/1 var(--serif); letter-spacing: -0.02em; margin: 14px 0 0; }
+  .book h1 em { display: block; font-family: var(--display); font-style: italic; font-weight: 400; color: var(--soft);
+    font-size: .55em; line-height: 1.15; margin-top: .2em; }
+  .book .purpose { font: 300 21px/1.5 var(--sans); color: var(--soft); max-width: 52ch; margin-top: 24px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); grid-auto-rows: 1fr; gap: 14px; margin-top: 36px; }
+  .fact { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .fact .value { font: 500 20px/1.25 var(--sans); letter-spacing: -0.01em; margin: 8px 0 6px; }
+
+  /* Sections */
+  .book section { padding-top: 104px; }
+  .book .head { margin-bottom: 32px; max-width: 64ch; }
+  .book .head .label { color: var(--accent); }
+  .book .head .stack { margin-top: 16px; }
+  .book .head .stack .label { color: var(--faint); margin: 0 0 4px; }
+  .book section h2 { font: 500 clamp(32px, 3.6vw, 44px)/1.1 var(--serif); letter-spacing: -0.015em; margin: 10px 0 0; }
+  .book .lead { font: 300 17px/1.55 var(--sans); color: var(--soft); margin-top: 12px; }
+  .book h3 { font: 600 17px/1.3 var(--sans); letter-spacing: -0.01em; margin: 0; }
+  .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+
+  /* Principles */
+  .principles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-rows: 1fr; gap: 14px; }
+  .principle { padding: 22px 22px 24px; }
+  .principle .num { color: var(--accent); }
+  .principle h3 { margin: 10px 0 6px; }
+  .principle p { font-weight: 300; color: var(--soft); }
+
+  /* Colour: a scene on top, the sheet beneath */
+  .colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .colour { display: flex; flex-direction: column; }
+  .colour .chip { height: 132px; border-bottom: 1px solid var(--line); }
+  .colour .body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 16px 18px 18px; }
+  .colour .body .token { margin-top: auto; }
+  .colour .role { font: 600 10.5px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+  .colour h3 { margin: 6px 0 4px; }
+  .colour p { font-weight: 300; color: var(--soft); font-size: 15px; margin-bottom: 10px; }
+
+  /* Contrast */
+  .verdict { display: inline-flex; align-items: center; gap: 8px; font: 600 11px/1 var(--sans); letter-spacing: .2em;
+    text-transform: uppercase; padding: 8px 12px; border-radius: 999px; margin-bottom: 20px; }
+  .verdict.ok { background: #e3ecdf; color: var(--pass); }
+  .verdict.bad { background: #f5ddd8; color: var(--fail); }
+  .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .pair .show { padding: 18px; min-height: 76px; display: flex; align-items: center;
+    font: 600 17px/1.25 var(--sans); overflow-wrap: anywhere; border-bottom: 1px solid var(--line); }
+  .pair .body { padding: 12px 16px 14px; }
+  .pair .line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .pair .ratio { font: 300 26px/1 var(--sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .pair .ratio small { font-size: 14px; color: var(--faint); }
+  .pair .result { font: 600 10px/1.4 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+  .pair dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; align-items: baseline; margin: 10px 0 0; }
+  .pair dt { font: 600 9.5px/1.5 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+  .pair dd { margin: 0; }
+  .pair .result.ok { color: var(--pass); }
+  .pair .result.bad { color: var(--fail); }
+
+  /* Typography: one card per role */
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  /* Each card spans two rows of the grid, so the samples of a row end at the same height */
+  .type { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 0; }
+  .type .sample { display: flex; align-items: center; min-height: 132px; padding: 24px;
+    overflow-wrap: anywhere; border-bottom: 1px solid var(--line); }
+  .type .meta { padding: 14px 18px 16px; }
+  .type h3 { font-size: 17px; }
+  .type .meta p { font-weight: 300; color: var(--soft); font-size: 15px; margin: 2px 0 6px; }
+
+  /* Spacing: each step as a bar of its real length, in a card as wide as the scale needs */
+  .spaces { max-width: 560px; }
+  .space { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: center;
+    padding: 13px 20px; border-bottom: 1px solid var(--line); }
+  .space:last-child { border-bottom: 0; }
+  .space .bar { height: 18px; background: var(--accent); opacity: .85; border-radius: 2px; }
+
+  /* Borders, radii and every drawing: a scene above, its name below */
+  .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .draw { background: var(--well); display: grid; place-items: center; }
+  .shape .draw { height: 132px; border-bottom: 1px solid var(--line); }
+  .shape .body { padding: 16px 18px 18px; }
+  .shape p { font-weight: 300; color: var(--soft); font-size: 15px; margin-top: 6px; }
+
+  .specimen { margin-bottom: 20px; }
+  .specimen-head { padding: 22px 24px; border-bottom: 1px solid var(--line); }
+  .specimen-head h3 { margin-bottom: 4px; }
+  .specimen-head p { font-weight: 300; color: var(--soft); max-width: 70ch; }
+  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .state { margin: 0; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+  .state:last-child { border-right: 0; }
+  .state .draw { flex: 1; padding: 32px 24px; min-height: 170px; place-items: center stretch; }
+  .state figcaption { padding: 12px 18px 14px; font: 600 10.5px/1.4 var(--sans); letter-spacing: .2em;
+    text-transform: uppercase; color: var(--faint); border-top: 1px solid var(--line); }
+  .empty { color: var(--faint); font-weight: 300; font-size: 16px; }
+
+  @media print { nav.toc { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body class="book">
+<div class="layout">
+  <nav class="toc" aria-label="Sections">
+    <p class="title">Design system</p>
+    <p class="sub">sf-learning-demo</p>
+    <ol>
+      <li><a href="#principles">Principles</a></li>
+      <li><a href="#colour">Colour</a></li>
+      <li><a href="#contrast">Contrast</a></li>
+      <li><a href="#typography">Typography</a></li>
+      <li><a href="#spacing">Spacing</a></li>
+      <li><a href="#shape">Borders and radii</a></li>
+      <li><a href="#states">Errors, empty and loading</a></li>
+      <li><a href="#components">Components</a></li>
+    </ol>
+  </nav>
+  <main>
+
+    <header class="cover">
+      <p class="label">Design system</p>
+      <h1>sf-learning-demo<em>Car park booth, on a computer or a tablet</em></h1>
+      <p class="purpose">Lets booth staff register entries and charge exits quickly and without mistakes, in a booth with glare on the screen.</p>
+      <div class="facts">
+        <div class="fact"><p class="label">Brand colour</p><p class="value">Blue</p>
+          <span class="token" data-token="--color-brand"></span></div>
+        <div class="fact"><p class="label">Type</p><p class="value">System sans-serif</p>
+          <span class="token" data-token="--font-weight-bold"></span></div>
+        <div class="fact"><p class="label">Base size</p><p class="value">20 px body text</p>
+          <span class="token" data-token="--font-size-body"></span></div>
+        <div class="fact"><p class="label">Minimum contrast</p><p class="value">7 : 1 text, 3 : 1 lines</p></div>
+        <div class="fact"><p class="label">Interface language</p><p class="value">Spanish only</p></div>
+      </div>
+    </header>
+
+    <section id="principles">
+      <div class="head"><h2>Principles</h2></div>
+      <div class="principles">
+        <div class="principle card"><h3>Plain admin panel</h3><p>Forms, tables and buttons on a white page. Nothing decorative: no illustrations, gradients, shadows or animation.</p></div>
+        <div class="principle card"><h3>High contrast against glare</h3><p>Every text keeps at least 7 : 1 against its background, and every border, divider that carries meaning or focus ring at least 3 : 1.</p></div>
+        <div class="principle card"><h3>Large text and amounts</h3><p>Body text is 20 px and no text is smaller than 18 px. The amount to charge is the largest thing on its screen, in bold.</p></div>
+        <div class="principle card"><h3>Direct, brief texts with "tú"</h3><p>Every text the user reads is Spanish, short, and addresses the user as "tú": "Introduce la matrícula", "Inténtalo de nuevo". No jargon, no exclamation marks.</p></div>
+        <div class="principle card"><h3>Spanish formats</h3><p>Amounts as "12,50 €", with a decimal comma and the euro sign after a space. Times in 24 h, "22:05"; dates as "05/12/2026". Numbers use tabular figures so columns line up.</p></div>
+        <div class="principle card"><h3>Touch and mouse</h3><p>Every control that can be tapped is at least 48 px high, so it works on a tablet as well as with a mouse. Focus is always visible with a blue ring.</p></div>
+        <div class="principle card"><h3>Colour never alone</h3><p>An error or a success always has a text that says it; colour only reinforces it.</p></div>
+        <div class="principle card"><h3>One main action</h3><p>Each screen has one filled blue button for its main action; any other action is an outlined button.</p></div>
+      </div>
+    </section>
+
+    <section id="colour">
+      <div class="head"><h2>Colour</h2></div>
+      <div class="colours">
+        <div class="colour card"><div class="chip" data-token="--color-bg"></div>
+          <div class="body"><p class="role">Surface</p><h3>Background</h3><p>The page and the inside of inputs and tables.</p>
+            <span class="token" data-token="--color-bg"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-surface"></div>
+          <div class="body"><p class="role">Surface</p><h3>Panel</h3><p>Panels, the header row of tables and the top bar.</p>
+            <span class="token" data-token="--color-surface"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-text"></div>
+          <div class="body"><p class="role">Text</p><h3>Text</h3><p>All main text, headings and amounts.</p>
+            <span class="token" data-token="--color-text"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-text-muted"></div>
+          <div class="body"><p class="role">Text</p><h3>Secondary text</h3><p>Labels, hints and column headers.</p>
+            <span class="token" data-token="--color-text-muted"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-brand"></div>
+          <div class="body"><p class="role">Brand</p><h3>Blue</h3><p>The main button, links, outlined buttons and the selected item.</p>
+            <span class="token" data-token="--color-brand"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-brand-hover"></div>
+          <div class="body"><p class="role">Brand</p><h3>Blue, pressed</h3><p>The main button under the pointer or pressed.</p>
+            <span class="token" data-token="--color-brand-hover"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-on-brand"></div>
+          <div class="body"><p class="role">Brand</p><h3>On blue</h3><p>Text on a blue background.</p>
+            <span class="token" data-token="--color-on-brand"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-border"></div>
+          <div class="body"><p class="role">Line</p><h3>Border</h3><p>Borders of inputs, outlined buttons and panels.</p>
+            <span class="token" data-token="--color-border"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-divider"></div>
+          <div class="body"><p class="role">Line</p><h3>Divider</h3><p>Lines between table rows. Decorative only: it never marks the edge of a control.</p>
+            <span class="token" data-token="--color-divider"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-focus"></div>
+          <div class="body"><p class="role">Line</p><h3>Focus</h3><p>The ring around the control that has the keyboard focus.</p>
+            <span class="token" data-token="--color-focus"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-danger"></div>
+          <div class="body"><p class="role">Feedback</p><h3>Error</h3><p>Error texts, the border of a field with an error.</p>
+            <span class="token" data-token="--color-danger"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-danger-bg"></div>
+          <div class="body"><p class="role">Feedback</p><h3>Error background</h3><p>The background of an error message.</p>
+            <span class="token" data-token="--color-danger-bg"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-success"></div>
+          <div class="body"><p class="role">Feedback</p><h3>Success</h3><p>The text of a confirmation, such as an entry registered.</p>
+            <span class="token" data-token="--color-success"></span></div></div>
+        <div class="colour card"><div class="chip" data-token="--color-success-bg"></div>
+          <div class="body"><p class="role">Feedback</p><h3>Success background</h3><p>The background of a confirmation message.</p>
+            <span class="token" data-token="--color-success-bg"></span></div></div>
+      </div>
+    </section>
+
+    <section id="contrast">
+      <div class="head"><h2>Contrast</h2>
+        <p class="lead">Each pair of colours the rules use, with a real text, against its minimum: 7 : 1 for text, 3 : 1 for borders and the focus ring.</p></div>
+      <div class="verdict"></div>
+      <div class="pairs" lang="es">
+        <div class="pair card" data-fg="--color-text" data-bg="--color-bg" data-min="7" data-sample="Total a cobrar: 12,50 €"></div>
+        <div class="pair card" data-fg="--color-text-muted" data-bg="--color-bg" data-min="7" data-sample="Hora de entrada"></div>
+        <div class="pair card" data-fg="--color-text" data-bg="--color-surface" data-min="7" data-sample="Vehículos dentro"></div>
+        <div class="pair card" data-fg="--color-text-muted" data-bg="--color-surface" data-min="7" data-sample="Matrícula"></div>
+        <div class="pair card" data-fg="--color-on-brand" data-bg="--color-brand" data-min="7" data-sample="Registrar entrada"></div>
+        <div class="pair card" data-fg="--color-on-brand" data-bg="--color-brand-hover" data-min="7" data-sample="Cobrar salida"></div>
+        <div class="pair card" data-fg="--color-brand" data-bg="--color-bg" data-min="7" data-sample="Cancelar"></div>
+        <div class="pair card" data-fg="--color-brand" data-bg="--color-surface" data-min="7" data-sample="Ver vehículos dentro"></div>
+        <div class="pair card" data-fg="--color-danger" data-bg="--color-bg" data-min="7" data-sample="Introduce la matrícula"></div>
+        <div class="pair card" data-fg="--color-danger" data-bg="--color-danger-bg" data-min="7" data-sample="No se ha podido guardar. Inténtalo de nuevo."></div>
+        <div class="pair card" data-fg="--color-success" data-bg="--color-success-bg" data-min="7" data-sample="Entrada registrada"></div>
+        <div class="pair card" data-fg="--color-border" data-bg="--color-bg" data-min="3" data-sample="Borde de campo"></div>
+        <div class="pair card" data-fg="--color-border" data-bg="--color-surface" data-min="3" data-sample="Borde sobre panel"></div>
+        <div class="pair card" data-fg="--color-focus" data-bg="--color-bg" data-min="3" data-sample="Anillo de foco"></div>
+        <div class="pair card" data-fg="--color-danger" data-bg="--color-surface" data-min="7" data-sample="Matrícula no válida"></div>
+      </div>
+    </section>
+
+    <section id="typography">
+      <div class="head"><h2>Typography</h2><p class="lead">The system sans-serif of each device, in two weights: regular for text and bold for titles, buttons and amounts. Numbers use tabular figures.</p>
+        <div class="stack"><p class="label">Fonts, in order of preference</p><span class="token" data-token="--font-family-base"></span></div></div>
+      <div class="types" lang="es">
+        <div class="type card">
+          <div class="sample" style="font: var(--font-weight-bold) var(--font-size-amount)/var(--line-height-tight) var(--font-family-base); color: var(--color-text); font-variant-numeric: tabular-nums;">12,50 €</div>
+          <div class="meta"><h3>Amount</h3><p>The amount to charge. The largest text on its screen, bold.</p><span class="token" data-token="--font-size-amount"></span></div>
+        </div>
+        <div class="type card">
+          <div class="sample" style="font: var(--font-weight-bold) var(--font-size-title)/var(--line-height-tight) var(--font-family-base); color: var(--color-text);">Cobrar salida</div>
+          <div class="meta"><h3>Title</h3><p>The title of a screen, one per screen.</p><span class="token" data-token="--font-size-title"></span></div>
+        </div>
+        <div class="type card">
+          <div class="sample" style="font: var(--font-weight-bold) var(--font-size-heading)/var(--line-height-tight) var(--font-family-base); color: var(--color-text);">Detalle del cobro</div>
+          <div class="meta"><h3>Heading</h3><p>The heading of a panel or a part of a screen.</p><span class="token" data-token="--font-size-heading"></span></div>
+        </div>
+        <div class="type card">
+          <div class="sample" style="font: var(--font-weight-regular) var(--font-size-body)/var(--line-height-body) var(--font-family-base); color: var(--color-text); font-variant-numeric: tabular-nums;">1234 ABC entró a las 22:05.</div>
+          <div class="meta"><h3>Body</h3><p>Text, table cells, inputs and buttons (buttons in bold).</p><span class="token" data-token="--font-size-body"></span></div>
+        </div>
+        <div class="type card">
+          <div class="sample" style="font: var(--font-weight-regular) var(--font-size-label)/var(--line-height-body) var(--font-family-base); color: var(--color-text-muted);">Hora de entrada</div>
+          <div class="meta"><h3>Label</h3><p>Field labels, column headers and hints. The smallest text of the app.</p><span class="token" data-token="--font-size-label"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="spacing">
+      <div class="head"><h2>Spacing</h2><p class="lead">xs inside small elements; sm between a label and its field; md inside buttons, cells and between fields; lg inside panels; xl between parts of a screen; 2xl around the screen. The touch target is the minimum height of anything tapped.</p></div>
+      <div class="spaces card">
+        <div class="space"><span class="token" data-token="--space-xs"></span><div class="bar" style="width: var(--space-xs)"></div></div>
+        <div class="space"><span class="token" data-token="--space-sm"></span><div class="bar" style="width: var(--space-sm)"></div></div>
+        <div class="space"><span class="token" data-token="--space-md"></span><div class="bar" style="width: var(--space-md)"></div></div>
+        <div class="space"><span class="token" data-token="--space-lg"></span><div class="bar" style="width: var(--space-lg)"></div></div>
+        <div class="space"><span class="token" data-token="--space-xl"></span><div class="bar" style="width: var(--space-xl)"></div></div>
+        <div class="space"><span class="token" data-token="--space-2xl"></span><div class="bar" style="width: var(--space-2xl)"></div></div>
+        <div class="space"><span class="token" data-token="--size-touch-target"></span><div class="bar" style="width: var(--size-touch-target)"></div></div>
+      </div>
+    </section>
+
+    <section id="shape">
+      <div class="head"><h2>Borders and radii</h2></div>
+      <div class="shapes">
+        <div class="shape card"><div class="draw"><div style="width: 120px; height: 0; border-top: var(--border-width-thin) solid var(--color-divider);"></div></div>
+          <div class="body"><h3>Thin border</h3><span class="token" data-token="--border-width-thin"></span><p>Dividers between table rows and the edge of panels.</p></div></div>
+        <div class="shape card"><div class="draw"><div style="width: 140px; height: var(--size-touch-target); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-border); border-radius: var(--radius-sm);"></div></div>
+          <div class="body"><h3>Thick border</h3><span class="token" data-token="--border-width-thick"></span><p>Inputs and outlined buttons, so their edge shows through glare.</p></div></div>
+        <div class="shape card"><div class="draw"><div style="width: 140px; height: var(--size-touch-target); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-border); border-radius: var(--radius-sm); outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--focus-ring-offset);"></div></div>
+          <div class="body"><h3>Focus ring</h3><span class="token" data-token="--focus-ring-width"></span><br><span class="token" data-token="--focus-ring-offset"></span><p>Around the focused control, at the offset outside its edge.</p></div></div>
+        <div class="shape card"><div class="draw"><div style="width: 140px; height: var(--size-touch-target); background: var(--color-brand); border-radius: var(--radius-sm);"></div></div>
+          <div class="body"><h3>Small radius</h3><span class="token" data-token="--radius-sm"></span><p>Buttons, inputs and messages.</p></div></div>
+        <div class="shape card"><div class="draw"><div style="width: 160px; height: 90px; background: var(--color-surface); border: var(--border-width-thin) solid var(--color-border); border-radius: var(--radius-md);"></div></div>
+          <div class="body"><h3>Medium radius</h3><span class="token" data-token="--radius-md"></span><p>Panels and tables.</p></div></div>
+      </div>
+    </section>
+
+    <section id="states">
+      <div class="head"><h2>Errors, empty and loading</h2></div>
+
+      <div class="specimen card">
+        <div class="specimen-head"><h3>Field error</h3><p>When a field is wrong or empty on submit: the field gets a red thick border and, under it, a red text that says what to do. The focus moves to the first field with an error.</p></div>
+        <div class="states" lang="es">
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span style="font-size: var(--font-size-label); color: var(--color-text-muted);">Matrícula</span>
+              <div style="min-height: var(--size-touch-target); padding: var(--space-sm) var(--space-md); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-body); color: var(--color-text);">1234 ABC</div>
+            </div></div><figcaption>Normal</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span style="font-size: var(--font-size-label); color: var(--color-text-muted);">Matrícula</span>
+              <div style="min-height: var(--size-touch-target); padding: var(--space-sm) var(--space-md); background: var(--color-bg); border: var(--border-width-thick) solid var(--color-danger); border-radius: var(--radius-sm); font-size: var(--font-size-body); color: var(--color-text);"></div>
+              <span style="font-size: var(--font-size-label); font-weight: var(--font-weight-bold); color: var(--color-danger);">Introduce la matrícula.</span>
+            </div></div><figcaption>Error</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="specimen card">
+        <div class="specimen-head"><h3>Message</h3><p>A message at the top of the screen, above the content: red when an action failed, saying what happened and what to do; green when an action succeeded. It stays until the next action.</p></div>
+        <div class="states" lang="es">
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div role="alert" style="padding: var(--space-md); background: var(--color-danger-bg); border: var(--border-width-thick) solid var(--color-danger); border-radius: var(--radius-sm); color: var(--color-danger); font-size: var(--font-size-body); line-height: var(--line-height-body);"><strong style="font-weight: var(--font-weight-bold);">No se ha podido guardar.</strong> Revisa la conexión e inténtalo de nuevo.</div>
+          </div><figcaption>Error</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div role="status" style="padding: var(--space-md); background: var(--color-success-bg); border: var(--border-width-thick) solid var(--color-success); border-radius: var(--radius-sm); color: var(--color-success); font-size: var(--font-size-body); line-height: var(--line-height-body);"><strong style="font-weight: var(--font-weight-bold);">Entrada registrada.</strong> 1234 ABC a las 22:05.</div>
+          </div><figcaption>Success</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="specimen card">
+        <div class="specimen-head"><h3>Empty</h3><p>When a list has nothing to show: one plain sentence where the list would be, in secondary text, and the action that fills it when there is one. No illustration.</p></div>
+        <div class="states" lang="es">
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div style="padding: var(--space-xl) var(--space-lg); background: var(--color-bg); border: var(--border-width-thin) solid var(--color-border); border-radius: var(--radius-md); text-align: center; font-size: var(--font-size-body); color: var(--color-text-muted);">No hay vehículos dentro.</div>
+          </div><figcaption>Empty list</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="specimen card">
+        <div class="specimen-head"><h3>Loading</h3><p>While data loads: the text "Cargando…" where the content will appear, with no spinner or animation. While an action is sent, its button shows what it is doing and cannot be pressed again.</p></div>
+        <div class="states" lang="es">
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base);">
+            <div aria-live="polite" style="padding: var(--space-xl) var(--space-lg); text-align: center; font-size: var(--font-size-body); color: var(--color-text-muted);">Cargando…</div>
+          </div><figcaption>Loading content</figcaption></figure>
+          <figure class="state"><div class="draw" style="font-family: var(--font-family-base); place-items: center;">
+            <div aria-disabled="true" style="min-height: var(--size-touch-target); display: inline-flex; align-items: center; padding: var(--space-sm) var(--space-lg); background: var(--color-brand-hover); color: var(--color-on-brand); border-radius: var(--radius-sm); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); cursor: progress;">Guardando…</div>
+          </div><figcaption>Sending an action</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="components">
+      <div class="head"><h2>Components</h2>
+        <p class="lead">Each one is added by the first issue that needs it: its use, its variants and each state.</p></div>
+      <p class="empty">No components yet.</p>
+    </section>
+  </main>
+</div>
+<script>
+  // Numbers the sections and the colours, fills in token values and computes
+  // contrast from the values tokens.css holds.
+  (function () {
+    var root = getComputedStyle(document.documentElement);
+    function value(name) { return root.getPropertyValue(name).trim(); }
+    function rgb(name) {
+      if (!value(name)) return null;
+      var probe = document.createElement('span');
+      probe.style.color = 'var(' + name + ')';
+      document.body.appendChild(probe);
+      var m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(probe).color);
+      probe.remove();
+      return m ? m[1].split(',').slice(0, 3).map(function (n) { return parseFloat(n) / 255; }) : null;
+    }
+    function luminance(c) {
+      var l = c.map(function (x) { return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+      return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+    }
+    function el(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+
+    var sections = document.querySelectorAll('main section'), links = document.querySelectorAll('nav.toc a');
+    sections.forEach(function (section, i) {
+      var head = section.querySelector('.head');
+      if (head) head.insertBefore(el('p', 'label', two(i + 1) + ' / ' + two(sections.length)), head.firstChild);
+    });
+    links.forEach(function (a, i) { a.insertBefore(el('span', 'num', two(i + 1)), a.firstChild); });
+    if ('IntersectionObserver' in window) {
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) { a.classList.toggle('here', a.getAttribute('href') === '#' + entry.target.id); });
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      sections.forEach(function (section) { seen.observe(section); });
+    }
+
+    document.querySelectorAll('[data-token]').forEach(function (node) {
+      var name = node.getAttribute('data-token'), v = value(name);
+      if (node.classList.contains('chip')) { node.style.background = 'var(' + name + ')'; return; }
+      node.textContent = v ? name + '  ' + v : name + '  missing in tokens.css';
+      if (!v) node.classList.add('missing');
+    });
+
+    var colours = document.querySelectorAll('.colour');
+    colours.forEach(function (card, i) {
+      var role = card.querySelector('.role');
+      if (role) role.textContent = two(i + 1) + ' / ' + two(colours.length) + '   ' + role.textContent;
+    });
+    document.querySelectorAll('.principle').forEach(function (card, i, all) {
+      card.insertBefore(el('p', 'num', two(i + 1) + ' / ' + two(all.length)), card.firstChild);
+    });
+
+    var pairs = document.querySelectorAll('.pair[data-fg]'), failed = 0;
+    pairs.forEach(function (pair) {
+      var fg = pair.getAttribute('data-fg'), bg = pair.getAttribute('data-bg');
+      var min = parseFloat(pair.getAttribute('data-min')), a = rgb(fg), b = rgb(bg);
+      var show = el('div', 'show', pair.getAttribute('data-sample') || 'Aa');
+      show.style.color = 'var(' + fg + ')';
+      show.style.background = 'var(' + bg + ')';
+      var body = el('div', 'body');
+      if (!a || !b) {
+        failed++;
+        body.appendChild(el('p', 'result bad', 'Missing in tokens.css'));
+      } else {
+        var la = luminance(a), lb = luminance(b);
+        var ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05), ok = ratio >= min;
+        if (!ok) failed++;
+        var line = el('div', 'line'), big = el('p', 'ratio', ratio.toFixed(2));
+        big.appendChild(el('small', '', ' : 1'));
+        line.appendChild(big);
+        line.appendChild(el('p', 'result ' + (ok ? 'ok' : 'bad'), (ok ? 'Meets ' : 'Below ') + min + ' : 1'));
+        body.appendChild(line);
+      }
+      var names = el('dl');
+      names.appendChild(el('dt', '', 'Text'));
+      names.appendChild(el('dd', 'token', fg));
+      names.appendChild(el('dt', '', 'Background'));
+      names.appendChild(el('dd', 'token', bg));
+      body.appendChild(names);
+      pair.textContent = '';
+      pair.appendChild(show);
+      pair.appendChild(body);
+    });
+    var verdict = document.querySelector('#contrast .verdict');
+    if (verdict) {
+      verdict.className = 'verdict ' + (failed ? 'bad' : 'ok');
+      verdict.textContent = failed ? failed + ' of ' + pairs.length + ' pairs below their minimum'
+        : 'All ' + pairs.length + ' pairs meet their minimum';
+    }
+  })();
+</script>
+</body>
+</html>
