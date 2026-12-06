@@ -40,6 +40,7 @@ it('shows it is loading until the list arrives, with no count, filter or table',
   await open();
 
   expect(screenText()).toBe('Vehículos dentroCargando…');
+  expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('Cargando…');
   expect(document.querySelector('input, table')).toBeNull();
 });
 

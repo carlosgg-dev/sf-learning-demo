@@ -31,7 +31,11 @@ export function VehiclesInsideScreen() {
           )
         }
       />
-      {outcome === undefined && <p className="loading">Cargando…</p>}
+      {outcome === undefined && (
+        <p className="loading" aria-live="polite">
+          Cargando…
+        </p>
+      )}
       {outcome?.kind === 'loaded' && <VehiclesInside vehicles={outcome.vehicles} />}
     </main>
   );
