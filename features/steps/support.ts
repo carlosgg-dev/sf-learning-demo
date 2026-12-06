@@ -1,7 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { parseEnv } from 'node:util';
-import type { Page, TestInfo } from '@playwright/test';
+import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
 const { Before } = createBdd();
@@ -38,6 +38,20 @@ export function clockFile(testInfo: TestInfo): string {
 /** A local time of the car park, written "YYYY-MM-DD HH:MM" in the scenarios. */
 export function localInstant(localTime: string): Temporal.ZonedDateTime {
   return Temporal.PlainDateTime.from(localTime.replace(' ', 'T')).toZonedDateTime(TIMEZONE);
+}
+
+/** Charges the exit of a vehicle inside at the fee the server calculates. */
+export async function chargeExitOf(request: APIRequestContext, plate: string) {
+  const fee = await request.get('/api/exits/fee', { params: { plate } });
+  const { amountCents }: { amountCents: number } = await fee.json();
+  const exit = await request.post('/api/exits', { data: { plate, amountCents } });
+  expect(exit.status()).toBe(201);
+}
+
+/** "2026-12-05 09:10" of the scenarios as the interface shows it: "05/12/2026 09:10". */
+export function shownEntry(localTime: string): string {
+  const [date = '', time = ''] = localTime.split(' ');
+  return `${date.split('-').toReversed().join('/')} ${time}`;
 }
 
 export function plateField(page: Page) {

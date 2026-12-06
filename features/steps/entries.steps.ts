@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { plateField, TIMEZONE, withDatabase } from './support.ts';
+import { chargeExitOf, plateField, TIMEZONE, withDatabase } from './support.ts';
 
 const { Given, When, Then } = createBdd();
 
@@ -20,10 +20,7 @@ Given('plate {string} is already inside', async ({ request }, plate: string) => 
 
 Given('plate {string} has entered and its exit was charged', async ({ request }, plate: string) => {
   expect((await request.post('/api/entries', { data: { plate } })).status()).toBe(201);
-  const fee = await request.get('/api/exits/fee', { params: { plate } });
-  const { amountCents }: { amountCents: number } = await fee.json();
-  const exit = await request.post('/api/exits', { data: { plate, amountCents } });
-  expect(exit.status()).toBe(201);
+  await chargeExitOf(request, plate);
 });
 
 When('I register the entry of plate {string}', async ({ page }, plate: string) => {

@@ -55,13 +55,21 @@ describe('app with a real database', () => {
     expect(response.body).toBe('<h1>Parking</h1>');
   });
 
-  it('serves the interface at the address of the exit screen', async () => {
+  it.each(['/salida', '/dentro'])('serves the interface at the screen address %s', async (url) => {
     const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false, ...clock });
 
-    const response = await app.inject({ method: 'GET', url: '/salida' });
+    const response = await app.inject({ method: 'GET', url });
 
     expect(response.statusCode).toBe(200);
     expect(response.body).toBe('<h1>Parking</h1>');
+  });
+
+  it('answers not found at an address that is no screen', async () => {
+    const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false, ...clock });
+
+    const response = await app.inject({ method: 'GET', url: '/otra' });
+
+    expect(response.statusCode).toBe(404);
   });
 
   it('creates the exits table, one exit per entry', () => {

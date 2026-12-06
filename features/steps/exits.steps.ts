@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { clockFile, localInstant, plateField, withDatabase } from './support.ts';
+import { clockFile, localInstant, plateField, shownEntry, withDatabase } from './support.ts';
 
 const { Before, Given, When, Then } = createBdd();
 
@@ -18,12 +18,6 @@ function centsOf(amount: string): number {
 /** "€5.00" of the scenarios as the interface shows it: "5,00 €". */
 function shownAmount(amount: string): string {
   return `${amount.slice(1).replace('.', ',')} €`;
-}
-
-/** "2026-12-05 09:10" of the scenarios as the interface shows it: "05/12/2026 09:10". */
-function shownEntry(localTime: string): string {
-  const [date = '', time = ''] = localTime.split(' ');
-  return `${date.split('-').toReversed().join('/')} ${time}`;
 }
 
 function chargePanel(page: Page, plate: string) {
