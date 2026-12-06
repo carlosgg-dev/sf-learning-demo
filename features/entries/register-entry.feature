@@ -22,6 +22,12 @@ Feature: Register a vehicle entry
     Then I see that plate "5678DEF" is already inside
     And no new entry is registered for plate "5678DEF"
 
+  @issue-2
+  Scenario: A vehicle that has left can enter again
+    Given plate "5678DEF" has entered and its exit was charged
+    When I register the entry of plate "5678DEF"
+    Then I see that plate "5678DEF" entered at the current time
+
   Scenario Outline: An invalid plate is not registered
     When I register the entry of plate "<plate>"
     Then I see that the plate is not valid
