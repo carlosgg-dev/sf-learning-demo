@@ -12,6 +12,7 @@ body {
 
 .nav-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border-bottom: var(--border-width-thin) solid var(--color-divider);
@@ -198,6 +199,81 @@ body {
 .charge-panel .main-button {
   justify-self: start;
   margin-top: 0;
+}
+
+/* Vehicles inside */
+
+.vehicles-inside__count {
+  margin: 0 0 var(--space-xl);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight);
+}
+
+.vehicles-inside .field {
+  margin-bottom: var(--space-xl);
+}
+
+.vehicles-inside__no-match {
+  display: block;
+}
+
+/* Table */
+
+.table {
+  overflow-x: auto;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.table__table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: var(--font-size-body);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-body);
+}
+
+.table__header {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--border-width-thin) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  text-align: left;
+}
+
+.table__cell {
+  padding: var(--space-md);
+}
+
+.table__row:not(:last-child) .table__cell {
+  border-bottom: var(--border-width-thin) solid var(--color-divider);
+}
+
+.table__cell--key {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Empty and loading */
+
+.empty,
+.loading {
+  display: block;
+  margin: 0;
+  padding: var(--space-xl) var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+  text-align: center;
+}
+
+.empty {
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
 }
 
 /* Checkbox */
