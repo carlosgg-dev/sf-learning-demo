@@ -69,8 +69,8 @@ describe('GET /api/vehicles-inside', () => {
   });
 
   it('orders by instant, not by the text the instant is stored as', async () => {
-    enter('AA11', '2026-12-05T09:15:42Z');
     enter('BB22', '2026-12-05T09:15:42.5Z');
+    enter('AA11', '2026-12-05T09:15:42Z');
 
     await expect(listInside()).resolves.toMatchObject({
       vehicles: [{ plate: 'BB22' }, { plate: 'AA11' }],
