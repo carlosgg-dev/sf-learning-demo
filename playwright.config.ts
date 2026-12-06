@@ -16,6 +16,8 @@ const scenariosDir = defineBddConfig({
 
 export default defineConfig({
   forbidOnly: true,
+  // Every scenario shares one server, database and clock file: parallel workers would interfere.
+  workers: 1,
   reporter: 'list',
   outputDir: 'test-results',
   globalSetup: './tests/acceptance/global-setup.ts',
@@ -28,6 +30,10 @@ export default defineConfig({
     command: 'node --env-file=.env src/server/seed.ts && node --env-file=.env src/server/main.ts',
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
-    env: { PORT: port, DATABASE_PATH: '.tmp/acceptance/parking.db' },
+    env: {
+      PORT: port,
+      DATABASE_PATH: '.tmp/acceptance/parking.db',
+      CLOCK_OVERRIDE_PATH: '.tmp/acceptance/clock',
+    },
   },
 });
