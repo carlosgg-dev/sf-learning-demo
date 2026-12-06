@@ -21,6 +21,7 @@ body {
 .nav-bar__link {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   min-height: var(--size-touch-target);
   padding: var(--space-sm) var(--space-lg);
   border-radius: var(--radius-sm);
