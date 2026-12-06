@@ -1,39 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
-import { parseEnv } from 'node:util';
-import { expect, type Page, type TestInfo } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
+import { plateField, TIMEZONE, withDatabase } from './support.ts';
 
-const { Before, Given, When, Then } = createBdd();
-
-const TIMEZONE = parseEnv(readFileSync('.env', 'utf8'))['PARKING_TIMEZONE'] ?? '';
-
-// Opens the database of the app that acceptance starts (webServer of playwright.config.ts).
-function withDatabase<T>(testInfo: TestInfo, use: (db: DatabaseSync) => T): T {
-  const path = testInfo.config.webServer?.env?.['DATABASE_PATH'];
-  if (!path) {
-    throw new Error('The acceptance server has no DATABASE_PATH');
-  }
-  const db = new DatabaseSync(path);
-  try {
-    return use(db);
-  } finally {
-    db.close();
-  }
-}
-
-function plateField(page: Page) {
-  return page.getByLabel('Matrícula');
-}
+const { Given, When, Then } = createBdd();
 
 function localTime(instant: Temporal.Instant): string {
   return instant.toZonedDateTimeISO(TIMEZONE).toPlainTime().toString({ smallestUnit: 'minute' });
 }
-
-// Each scenario starts with no vehicle inside.
-Before(({ $testInfo }) => {
-  withDatabase($testInfo, (db) => db.exec('DELETE FROM entries'));
-});
 
 Given('I am on the entry screen', async ({ page }) => {
   await page.goto('/');
@@ -43,6 +16,14 @@ Given('I am on the entry screen', async ({ page }) => {
 Given('plate {string} is already inside', async ({ request }, plate: string) => {
   const response = await request.post('/api/entries', { data: { plate } });
   expect(response.status()).toBe(201);
+});
+
+Given('plate {string} has entered and its exit was charged', async ({ request }, plate: string) => {
+  expect((await request.post('/api/entries', { data: { plate } })).status()).toBe(201);
+  const fee = await request.get('/api/exits/fee', { params: { plate } });
+  const { amountCents }: { amountCents: number } = await fee.json();
+  const exit = await request.post('/api/exits', { data: { plate, amountCents } });
+  expect(exit.status()).toBe(201);
 });
 
 When('I register the entry of plate {string}', async ({ page }, plate: string) => {

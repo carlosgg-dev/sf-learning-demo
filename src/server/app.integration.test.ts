@@ -54,4 +54,24 @@ describe('app with a real database', () => {
     expect(response.statusCode).toBe(200);
     expect(response.body).toBe('<h1>Parking</h1>');
   });
+
+  it('serves the interface at the address of the exit screen', async () => {
+    const app = buildApp({ db, webRoot: join(workDir, 'web'), logger: false, ...clock });
+
+    const response = await app.inject({ method: 'GET', url: '/salida' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toBe('<h1>Parking</h1>');
+  });
+
+  it('creates the exits table, one exit per entry', () => {
+    db.prepare("INSERT INTO entries (id, plate, entered_at) VALUES (1, 'AB', 'x')").run();
+    const insertExit = db.prepare(
+      "INSERT INTO exits (entry_id, exited_at, lost_ticket, amount_cents) VALUES (?, 'x', 0, 0)",
+    );
+    insertExit.run(1);
+
+    expect(() => insertExit.run(1)).toThrow(/UNIQUE/);
+    expect(() => insertExit.run(2)).toThrow(/FOREIGN KEY/);
+  });
 });

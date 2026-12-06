@@ -11,5 +11,12 @@ export function openDatabase(path: string): DatabaseSync {
     plate TEXT NOT NULL,
     entered_at TEXT NOT NULL
   )`);
+  db.exec(`CREATE TABLE IF NOT EXISTS exits (
+    id INTEGER PRIMARY KEY,
+    entry_id INTEGER NOT NULL UNIQUE REFERENCES entries (id),
+    exited_at TEXT NOT NULL,
+    lost_ticket INTEGER NOT NULL,
+    amount_cents INTEGER NOT NULL
+  )`);
   return db;
 }
