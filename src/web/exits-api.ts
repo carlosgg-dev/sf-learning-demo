@@ -31,22 +31,31 @@ interface FeeAnswer {
   readonly amountCents: number;
 }
 
-interface ErrorAnswer {
-  readonly error?: string;
+interface ChargedAnswer {
   readonly plate: string;
-  readonly fee: FeeAnswer;
+  readonly amountCents: number;
 }
 
-type Answer = FeeAnswer & ErrorAnswer;
+/** The errors the server names; any other error, or none, reads as a failure. */
+type ErrorAnswer =
+  | { readonly error: 'not_inside'; readonly plate: string }
+  | { readonly error: 'fee_changed'; readonly fee: FeeAnswer }
+  | { readonly error: 'invalid_plate' | 'invalid_amount' };
+
+type Answer<Success> =
+  | { readonly ok: true; readonly body: Success }
+  | { readonly ok: false; readonly body: ErrorAnswer };
 
 /** Looks up the fee of the plate as typed; the server normalizes and checks it. */
 export function lookUpFee(typed: string, lostTicket: boolean): Promise<LookUpOutcome> {
   const query = new URLSearchParams({ plate: typed, lostTicket: String(lostTicket) });
-  return send(`/api/exits/fee?${query}`, undefined, (found, answer) => {
-    if (found) {
-      return { kind: 'fee', fee: readFee(answer) };
+  return send<FeeAnswer, LookUpOutcome>(`/api/exits/fee?${query}`, undefined, (answer) => {
+    if (answer.ok) {
+      return { kind: 'fee', fee: readFee(answer.body) };
     }
-    return answer.error === 'invalid_plate' ? { kind: 'invalid_plate' } : notInsideOr(answer);
+    return answer.body.error === 'invalid_plate'
+      ? { kind: 'invalid_plate' }
+      : notInsideOr(answer.body);
   });
 }
 
@@ -57,31 +66,33 @@ export function chargeExit({ plate, lostTicket, amountCents }: Fee): Promise<Cha
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ plate, lostTicket, amountCents }),
   };
-  return send('/api/exits', init, (charged, answer) => {
-    if (charged) {
-      return { kind: 'charged', plate: answer.plate, amountCents: answer.amountCents };
+  return send<ChargedAnswer, ChargeOutcome>('/api/exits', init, (answer) => {
+    if (answer.ok) {
+      return { kind: 'charged', plate: answer.body.plate, amountCents: answer.body.amountCents };
     }
-    return answer.error === 'fee_changed'
-      ? { kind: 'fee_changed', fee: readFee(answer.fee) }
-      : notInsideOr(answer);
+    return answer.body.error === 'fee_changed'
+      ? { kind: 'fee_changed', fee: readFee(answer.body.fee) }
+      : notInsideOr(answer.body);
   });
 }
 
-async function send<Outcome>(
+async function send<Success, Outcome>(
   url: string,
   init: RequestInit | undefined,
-  read: (ok: boolean, answer: Answer) => Outcome,
+  read: (answer: Answer<Success>) => Outcome,
 ): Promise<Outcome | Failed> {
   try {
     const response = await fetch(url, init);
-    return read(response.ok, await response.json());
+    return read({ ok: response.ok, body: await response.json() });
   } catch {
     return { kind: 'failed' };
   }
 }
 
-function notInsideOr({ error, plate }: ErrorAnswer): NotInside | Failed {
-  return error === 'not_inside' ? { kind: 'not_inside', plate } : { kind: 'failed' };
+function notInsideOr(answer: ErrorAnswer): NotInside | Failed {
+  return answer.error === 'not_inside'
+    ? { kind: 'not_inside', plate: answer.plate }
+    : { kind: 'failed' };
 }
 
 function readFee({ plate, enteredAt, lostTicket, amountCents }: FeeAnswer): Fee {

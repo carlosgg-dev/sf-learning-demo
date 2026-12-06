@@ -4,7 +4,7 @@ import { expect, type APIRequestContext, type Page, type TestInfo } from '@playw
 import { createBdd } from 'playwright-bdd';
 import { clockFile, localInstant, plateField, withDatabase } from './support.ts';
 
-const { Given, When, Then } = createBdd();
+const { Before, Given, When, Then } = createBdd();
 
 /** "€5.00" of the scenarios in cents. */
 function centsOf(amount: string): number {
@@ -41,8 +41,13 @@ function chargedExits(testInfo: TestInfo, plate: string) {
   );
 }
 
-// The answer of the last fee calculated through the API, per scenario.
+// The answer of the last fee calculated through the API, per scenario. A retry keeps the testId of
+// the run it repeats, so each scenario starts with none.
 const calculatedFees = new Map<string, number>();
+
+Before(() => {
+  calculatedFees.clear();
+});
 
 Given('plate {string} entered at {string}', ({ $testInfo }, plate: string, at: string) => {
   const enteredAt = localInstant(at).toInstant().toString();
@@ -64,11 +69,10 @@ Given('I am on the exit screen', async ({ page }) => {
 
 When('I look up the exit of plate {string}', async ({ page }, plate: string) => {
   await plateField(page).fill(plate);
-  const lookUp = page.locator('form').getByRole('button');
   const answer = page.waitForResponse('**/api/exits/fee?**');
-  await lookUp.click();
+  await page.getByRole('button', { name: 'Buscar' }).click();
   await answer;
-  await expect(lookUp).toHaveText('Buscar');
+  await expect(page.getByText('Buscando…')).toHaveCount(0);
 });
 
 When('I mark the ticket as lost', async ({ page }) => {

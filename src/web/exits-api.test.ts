@@ -135,7 +135,7 @@ describe('chargeExit', () => {
     await expect(chargeExit(fee)).resolves.toEqual({ kind: 'not_inside', plate: '1234ABC' });
   });
 
-  it.each([...failures, [400, { error: 'invalid_amount' }]])(
+  it.each<[number, object]>([...failures, [400, { error: 'invalid_amount' }]])(
     'reports a failure on %i with an error the screen does not show',
     async (status, body) => {
       answer(status, body);
