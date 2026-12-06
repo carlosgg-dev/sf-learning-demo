@@ -29,6 +29,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "istanbul-lib-coverage": "^3.2.2",
+    "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "playwright-bdd": "^9.2.1",

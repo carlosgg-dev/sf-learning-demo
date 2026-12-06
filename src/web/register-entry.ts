@@ -1,3 +1,5 @@
+import { readLocalDateTime } from './local-date-time.ts';
+
 export type EntryOutcome =
   | { readonly kind: 'registered'; readonly plate: string; readonly time: string }
   | { readonly kind: 'invalid_plate' }
@@ -37,13 +39,7 @@ function readOutcome(registered: boolean, answer: EntryAnswer): EntryOutcome {
   return { kind: 'failed' };
 }
 
-const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2}):\d{2}[+-]\d{2}:\d{2}$/;
-
 /** The HH:MM of an entry time the server gives in the local time of the car park, with its offset. */
 export function localTimeOf(enteredAt: string): string {
-  const time = LOCAL_DATE_TIME.exec(enteredAt)?.[1];
-  if (time === undefined) {
-    throw new RangeError(`Not a local date-time with offset: ${enteredAt}`);
-  }
-  return time;
+  return readLocalDateTime(enteredAt).time;
 }

@@ -13,7 +13,14 @@ describe('readConfig', () => {
       port: 3000,
       databasePath: 'data/parking.db',
       timezone: 'Europe/Madrid',
+      clockOverridePath: undefined,
     });
+  });
+
+  it('reads the path of the clock override when it is set', () => {
+    expect(
+      readConfig({ ...validEnv, CLOCK_OVERRIDE_PATH: '.tmp/qa-clock' }).clockOverridePath,
+    ).toBe('.tmp/qa-clock');
   });
 
   it.each(['0', '65535'])('accepts the boundary port %s', (port) => {

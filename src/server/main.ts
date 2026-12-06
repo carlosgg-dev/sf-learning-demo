@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { buildApp } from './app.ts';
+import { fileClock, systemClock } from './clock.ts';
 import { readConfig } from './config.ts';
 import { openDatabase } from './database.ts';
 
@@ -12,6 +13,6 @@ const app = buildApp({
   webRoot,
   logger: true,
   timezone: config.timezone,
-  now: () => Temporal.Now.instant(),
+  now: config.clockOverridePath ? fileClock(config.clockOverridePath) : systemClock,
 });
 await app.listen({ port: config.port, host: '127.0.0.1' });

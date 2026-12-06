@@ -2,6 +2,8 @@ export interface Config {
   readonly port: number;
   readonly databasePath: string;
   readonly timezone: string;
+  /** Set only by acceptance and QA, so they can fix the clock of the server (decision 2). */
+  readonly clockOverridePath: string | undefined;
 }
 
 const MAX_PORT = 65535;
@@ -11,6 +13,7 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
     port: readPort(env['PORT']),
     databasePath: readRequired(env, 'DATABASE_PATH'),
     timezone: readTimezone(readRequired(env, 'PARKING_TIMEZONE')),
+    clockOverridePath: env['CLOCK_OVERRIDE_PATH'],
   };
 }
 
